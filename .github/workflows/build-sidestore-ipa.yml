@@ -69,7 +69,7 @@ jobs:
           sudo xcode-select -s "$BEST_XCODE/Contents/Developer"
           echo "DEVELOPER_DIR=$BEST_XCODE/Contents/Developer" >> "$GITHUB_ENV"
 
-          ACTUAL_VER="$(xcodebuild -version | awk '/^Xcode / {print $2; exit}')"
+          ACTUAL_VER="$(xcodebuild -version | awk '/^Xcode / {print $2}')"
           echo "CI_XCODE_VERSION=$ACTUAL_VER" >> "$GITHUB_ENV"
 
       - name: Inspect build environment
