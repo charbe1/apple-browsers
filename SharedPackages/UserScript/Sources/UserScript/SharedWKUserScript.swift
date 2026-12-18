@@ -51,7 +51,7 @@ public final class SharedWKUserScript: @unchecked Sendable {
     ///
     /// Call this from a background thread.
     public func prepare() {
-        guard lock.withLock({ wkUserScript == nil && preparedSource == nil }) else { return }
+        guard lock.withLock({ wkUserScript == nil && self.preparedSource == nil }) else { return }
         // Wrapping hashes the whole source, so keep it outside the lock the main thread may be waiting on
         let preparedSource = UserScriptSourcePreparation.prepare(source)
         lock.withLock {
