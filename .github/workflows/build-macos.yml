@@ -20,7 +20,7 @@ concurrency:
 jobs:
   build-macos:
     name: Build SearX Browser (macOS arm64)
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 60
 
     steps:
@@ -30,10 +30,51 @@ jobs:
           fetch-depth: 1
           submodules: false
 
+      - name: Select latest compatible preinstalled Xcode
+        run: |
+          set -euo pipefail
+          echo "Available Xcode installations:"
+          ls -ld /Applications/Xcode*.app
+
+          select_best_xcode() {
+            local mode="$1"
+            local candidates=""
+            for app in /Applications/Xcode*.app; do
+              [[ -d "$app" && ! -L "$app" ]] || continue
+              local base
+              base="$(basename "$app")"
+              if [[ "$mode" == "stable" && "$base" == *[Bb]eta* ]]; then
+                continue
+              fi
+              local ver
+              ver="$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$app/Contents/Info.plist" 2>/dev/null || true)"
+              [[ -n "$ver" ]] || continue
+              candidates+="${ver}|${app}"$'\n'
+            done
+            printf '%s' "$candidates" | sort -t'|' -k1,1 -V | tail -n 1 | cut -d'|' -f2
+          }
+
+          BEST_XCODE="$(select_best_xcode stable)"
+          if [[ -z "$BEST_XCODE" ]]; then
+            BEST_XCODE="$(select_best_xcode any)"
+          fi
+          if [[ -z "$BEST_XCODE" ]]; then
+            BEST_XCODE="/Applications/Xcode.app"
+          fi
+
+          echo "Selecting Xcode: $BEST_XCODE"
+          sudo xcode-select -s "$BEST_XCODE/Contents/Developer"
+          echo "DEVELOPER_DIR=$BEST_XCODE/Contents/Developer" >> "$GITHUB_ENV"
+
+          ACTUAL_VER="$(xcodebuild -version | awk '/^Xcode / {print $2}')"
+          echo "CI_XCODE_VERSION=$ACTUAL_VER" >> "$GITHUB_ENV"
+
       - name: Inspect build environment
         run: |
           sw_vers
+          xcode-select -p
           xcodebuild -version
+          xcrun --show-sdk-version
           swift --version
 
       - name: Build SearX Browser (arm64 Release, unsigned)

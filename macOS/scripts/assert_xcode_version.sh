@@ -1,6 +1,6 @@
 #!/bin/bash
 
-required_xcode_version=$(<"${PWD}/../.xcode-version")
+required_xcode_version=$(<"${SRCROOT:-${PWD}}/../.xcode-version")
 # Legacy CI jobs can explicitly select an older toolchain; local builds always use the file.
 if [[ "${GITHUB_ACTIONS:-}" == "true" && -n "${CI_XCODE_VERSION:-}" ]]; then
 	required_xcode_version="$CI_XCODE_VERSION"
@@ -20,3 +20,5 @@ if verlt "$current_xcode_version" "$required_xcode_version"; then
 elif [[ "$current_xcode_version" != "$required_xcode_version" ]]; then
 	echo "warning: You are using a newer version of Xcode than required. If it is stable enough please consider updating the .xcode-version file to enforce it on the team."
 fi
+
+exit 0
