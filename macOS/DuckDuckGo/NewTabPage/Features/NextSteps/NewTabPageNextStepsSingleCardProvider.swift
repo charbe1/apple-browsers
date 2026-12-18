@@ -429,13 +429,13 @@ private extension NewTabPageNextStepsSingleCardProvider {
         case .duckplayer:
             return false
         case .emailProtection:
-            return !emailManager.isSignedIn
+            return false
         case .subscription:
-            return subscriptionCardVisibilityManager.shouldShowSubscriptionCard
+            return false
         case .personalizeBrowser:
             return !appearancePreferences.didChangeAnyNewTabPageCustomizationSetting
         case .sync:
-            return syncService?.featureFlags.contains(.all) == true && syncService?.authState == .inactive
+            return false
         case .youtubeAdBlocking:
             return adBlockingAvailability.isEnabled
         case .passwordManagerDiscover:

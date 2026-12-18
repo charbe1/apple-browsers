@@ -1685,6 +1685,12 @@ extension URL {
     }
 
     static private func upgradeToHttps(url: URL, userEnteredValue: String, completion: @escaping (URL?, String, Bool) -> Void) {
+        if url.isDuckDuckGoSearch && url.scheme?.lowercased() == "http" {
+            DispatchQueue.main.async {
+                completion(url, userEnteredValue, false)
+            }
+            return
+        }
         Task {
             let result = await NSApp.delegateTyped.privacyFeatures.httpsUpgrade.upgrade(url: url)
             switch result {

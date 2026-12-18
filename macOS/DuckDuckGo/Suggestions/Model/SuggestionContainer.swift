@@ -150,9 +150,13 @@ final class SuggestionContainer: SuggestionContainerProtocol {
 
         lastRemoteSuggestionsConnectionPrewarmDate = now
 
-        var request = URLRequest.defaultRequest(with: SuggestionLoader.remoteSuggestionsURL)
+        guard let prewarmURL = SearchPreferences.autocompletePrewarmURL else {
+            return
+        }
+
+        var request = URLRequest.defaultRequest(with: prewarmURL)
         request.httpMethod = "HEAD"
-        request.timeoutInterval = 1
+        request.timeoutInterval = 3.0
         request.cachePolicy = .reloadIgnoringLocalCacheData
 
         let task = urlSession.dataTask(with: request)
@@ -280,13 +284,19 @@ extension SuggestionContainer: SuggestionLoadingDataSource {
             return
         }
 
-        let url = url.appendingParameters(parameters)
-        var request = URLRequest.defaultRequest(with: url)
-        request.timeoutInterval = 1
+        let query = parameters["q"] ?? ""
+        guard let requestURL = SearchPreferences.makeAutocompleteURL(for: query) else {
+            completion(nil, nil)
+            return
+        }
+
+        var request = URLRequest.defaultRequest(with: requestURL)
+        request.timeoutInterval = 3.0
 
         let task = urlSession.dataTask(with: request) { (data, _, error) in
-            self.suggestionDataCache = data
-            completion(data, error)
+            let normalizedData = data.map(SearchPreferences.normalizeAutocompleteResponseData)
+            self.suggestionDataCache = normalizedData
+            completion(normalizedData, error)
         }
         task.priority = maximumURLSessionTaskPriority
         task.resume()

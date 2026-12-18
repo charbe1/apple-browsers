@@ -26,9 +26,8 @@ extension FileManager {
     func configurationDirectory() -> URL {
         let fm = FileManager.default
 
-        guard let dir = fm.containerURL(forSecurityApplicationGroupIdentifier: Bundle.main.appGroup(bundle: .appConfiguration)) else {
-            fatalError("Failed to get application group URL")
-        }
+        let dir = fm.containerURL(forSecurityApplicationGroupIdentifier: Bundle.main.appGroup(bundle: .appConfiguration))
+            ?? URL.sandboxApplicationSupportURL
         let subDir = dir.appendingPathComponent("Configuration")
 
         var isDir: ObjCBool = false

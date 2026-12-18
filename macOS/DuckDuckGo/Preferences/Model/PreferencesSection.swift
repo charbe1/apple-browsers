@@ -37,7 +37,7 @@ struct PreferencesSection: Hashable, Identifiable {
                                 includingExtensions: Bool,
                                 subscriptionState: PreferencesSidebarSubscriptionState) -> [PreferencesSection] {
         var privacyPanes: [PreferencePaneIdentifier] = [
-            .defaultBrowser, .privateSearch, .webTrackingProtection, .threatProtection, .cookiePopupProtection, .emailProtection
+            .defaultBrowser, .privateSearch, .webTrackingProtection, .threatProtection, .cookiePopupProtection
         ]
 
         if includingYouTubeAdBlocking {
@@ -47,16 +47,8 @@ struct PreferencesSection: Hashable, Identifiable {
         let regularPanes: [PreferencePaneIdentifier] = {
             var panes: [PreferencePaneIdentifier] = [.appearance, .autofill, .accessibility, .dataClearing]
 
-            if includingSync {
-                panes.append(.sync)
-            }
-
             if !includingYouTubeAdBlocking, includingDuckPlayer {
                 panes.append(.duckPlayer)
-            }
-
-            if includingAIChat {
-                panes.append(.aiChat)
             }
 
             var sortedPanes = panes.sorted { $0.displayName.lowercased() < $1.displayName.lowercased() }
@@ -76,11 +68,7 @@ struct PreferencesSection: Hashable, Identifiable {
             return [.general] + sortedPanes
         }()
 
-        // App Store guidelines don't allow references to other platforms, so the Mac App Store build omits the otherPlatforms section.
-        var otherPanes: [PreferencePaneIdentifier] = [.about]
-        if !NSApp.isSandboxed {
-            otherPanes.append(.otherPlatforms)
-        }
+        let otherPanes: [PreferencePaneIdentifier] = [.about]
 
         var sections: [PreferencesSection] = [
             .init(id: .privacyProtections, panes: privacyPanes),
@@ -96,36 +84,7 @@ struct PreferencesSection: Hashable, Identifiable {
     }
 
     private static func makeSubscriptionSection(subscriptionState: PreferencesSidebarSubscriptionState) -> PreferencesSection? {
-        if subscriptionState.hasSubscription {
-            var subscriptionPanes: [PreferencePaneIdentifier] = []
-
-            if subscriptionState.isNetworkProtectionRemovalAvailable {
-                subscriptionPanes.append(.vpn)
-            }
-            if subscriptionState.isPersonalInformationRemovalAvailable {
-                subscriptionPanes.append(.personalInformationRemoval)
-            }
-            if subscriptionState.isPaidAIChatAvailable {
-                subscriptionPanes.append(.paidAIChat)
-            }
-            if subscriptionState.isIdentityTheftRestorationAvailable {
-                subscriptionPanes.append(.identityTheftRestoration)
-            }
-            // Last of the feature entries and above Subscription Settings, mirroring the other
-            // platforms, which put it below Identity Theft Restoration.
-            if subscriptionState.isPartnershipsHubAvailable {
-                subscriptionPanes.append(.partnershipsHub)
-            }
-
-            subscriptionPanes.append(.subscriptionSettings)
-            return PreferencesSection(id: .subscription, panes: subscriptionPanes)
-        } else if subscriptionState.shouldHideSubscriptionPurchase {
-            // No active subscription and no option to purchase
-            return nil
-        } else {
-            // No active subscription
-            return PreferencesSection(id: .purchaseSubscription, panes: [.subscription])
-        }
+        return nil
     }
 }
 

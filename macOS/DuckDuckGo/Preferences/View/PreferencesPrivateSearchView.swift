@@ -28,45 +28,54 @@ extension Preferences {
         @ObservedObject var model: SearchPreferences
 
         var body: some View {
-            PreferencePane(UserText.privateSearch, spacing: 4) {
-
-                PreferencePaneSection {
-                    StatusIndicatorView(status: .alwaysOn, isLarge: true)
-                }
-
-                PreferencePaneSection {
-                    VStack(alignment: .leading, spacing: 1) {
-                        TextMenuItemCaption(UserText.privateSearchExplanation)
-                        TextButton(UserText.learnMore) {
-                            model.openNewTab(with: .privateSearchLearnMore)
-                        }
-                    }
-                }
+            PreferencePane("Search", spacing: 4) {
 
                 PreferencePaneSection {
                     ToggleMenuItem(UserText.showAutocompleteSuggestions, isOn: $model.showAutocompleteSuggestions)
                 }
 
-                PreferencePaneSection {
-                    VStack(alignment: .leading) {
-                        TextMenuItemHeader(UserText.moreSearchSettings,
-                                                   bottomPadding: 2)
-
-                        TextMenuItemCaption(UserText.moreSearchSettingsDescription)
-                            .padding(.bottom, 6)
-                        Button {
-                            model.openMoreSearchSettings()
-                        } label: {
-                            HStack {
-                                Text(UserText.moreSearchSettingsLink)
-                                Image(.externalAppScheme)
+                PreferencePaneSection("Custom Search Engine (SearXNG)") {
+                    VStack(alignment: .leading, spacing: 12) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Search URL Template")
+                                .font(.headline)
+                            TextField("http://100.69.158.54:8888/search?q=%s", text: $model.searchURLTemplate)
+                                .textFieldStyle(.roundedBorder)
+                                .font(.system(.body, design: .monospaced))
+                            Text("Use %s as the query placeholder. Applies immediately without rebuilding.")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                            if !model.isSearchURLTemplateValid {
+                                Text("Enter a valid http:// or https:// URL containing %s.")
+                                    .font(.caption)
+                                    .foregroundColor(.red)
                             }
-                            .rebrandableLinkForeground()
-                            .cursor(.pointingHand)
                         }
-                        .buttonStyle(.plain)
+
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Autocomplete URL Template")
+                                .font(.headline)
+                            TextField("http://100.69.158.54:8888/autocompleter?q=%s", text: $model.autocompleteURLTemplate)
+                                .textFieldStyle(.roundedBorder)
+                                .font(.system(.body, design: .monospaced))
+                            Text("Supports OpenSearch JSON (SearXNG) or DuckDuckGo JSON. Leave blank to disable remote suggestions.")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                            if !model.isAutocompleteURLTemplateValid {
+                                Text("Enter a valid http:// or https:// URL containing %s, or leave blank.")
+                                    .font(.caption)
+                                    .foregroundColor(.red)
+                            }
+                        }
+
+                        HStack {
+                            Button("Reset to SearXNG Defaults") {
+                                model.resetEndpointsToDefaults()
+                            }
+                            Spacer()
+                        }
+                        .padding(.top, 4)
                     }
-                    .padding(.top, 10)
                 }
             }
         }

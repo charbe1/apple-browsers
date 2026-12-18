@@ -60,7 +60,7 @@ final class NewTabPageFreemiumDBPBannerProvider: NewTabPageFreemiumDBPBannerProv
     /// Determines whether the banner should be returned based on onboarding completion status.
     /// Returns `true` only when contextual onboarding has been completed.
     private var shouldReturnBanner: Bool {
-        contextualDialogsManager.state == .onboardingCompleted
+        false
     }
 }
 
@@ -84,12 +84,7 @@ final class FreemiumDBPPromoDelegate: InternalPromoDelegate {
     private var showContinuation: CheckedContinuation<PromoResult, Never>?
 
     var isEligible: Bool {
-        let record: PromoHistoryRecord? = if let historyProvider, let promoId {
-            currentHistoryRecord(from: historyProvider, promoId: promoId)
-        } else {
-            nil
-        }
-        return computeEligibility(isFeatureAvailable: coordinator.isFeatureAvailable, historyRecord: record)
+        false
     }
 
     private let refreshSubject = PassthroughSubject<Void, Never>()

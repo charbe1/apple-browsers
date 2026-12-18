@@ -25,9 +25,9 @@ import Persistence
 
 extension UserDefaults {
     /// The app group's shared UserDefaults
-    static let netP = UserDefaults(suiteName: Bundle.main.appGroup(bundle: .netP))!
-    static let subs = UserDefaults(suiteName: Bundle.main.appGroup(bundle: .subs))!
-    static let appConfiguration = UserDefaults(suiteName: Bundle.main.appGroup(bundle: .appConfiguration))!
+    static let netP = UserDefaults(suiteName: Bundle.main.appGroup(bundle: .netP)) ?? .standard
+    static let subs = UserDefaults(suiteName: Bundle.main.appGroup(bundle: .subs)) ?? .standard
+    static let appConfiguration = UserDefaults(suiteName: Bundle.main.appGroup(bundle: .appConfiguration)) ?? .standard
 
     @available(*, deprecated, message: "Use `@Storage protocol SettingsPrototocolName: KeyValueStoring {…}` instead" )
     enum Key: String, CaseIterable, StorageKeyDescribing {
@@ -90,6 +90,8 @@ extension UserDefaults {
         case showFullURL = "preferences.appearance.show-full-url"
         case syncAppIconWithTheme = "preferences.appearance.sync-app-icon-with-theme"
         case showAutocompleteSuggestions = "preferences.appearance.show-autocomplete-suggestions"
+        case customSearchURLTemplate = "preferences.search.custom-search-url-template"
+        case customAutocompleteURLTemplate = "preferences.search.custom-autocomplete-url-template"
         case preferNewTabsToWindows = "preferences.tabs.prefer-new-tabs-to-windows"
         case switchToNewTabWhenOpened = "preferences.tabs.switch-to-new-tab-when-opened"
         case newTabPosition = "preferences.tabs.new-tab-position"

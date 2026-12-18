@@ -86,24 +86,7 @@ extension URL {
     // MARK: - Factory
 
     static func makeSearchUrl(from searchQuery: String) -> URL? {
-        let trimmedQuery = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
-
-        guard !trimmedQuery.isEmpty else {
-            return nil
-        }
-
-        // encode spaces as "+"
-        var queryItem = URLQueryItem(percentEncodingName: DuckDuckGoParameters.search.rawValue, value: trimmedQuery, withAllowedCharacters: .init(charactersIn: " "))
-        queryItem.value = queryItem.value?.replacingOccurrences(of: " ", with: "+")
-        var url = Self.duckDuckGo.appending(percentEncodedQueryItem: queryItem)
-
-        /// Append the kbg disable parameter only when Duck AI features are not shown
-        if !NSApp.delegateTyped.aiChatPreferences.shouldShowAIFeatures {
-            url = url.appendingParameter(name: URL.DuckDuckGoParameters.KBG.kbg,
-                                         value: URL.DuckDuckGoParameters.KBG.kbgDisabledValue)
-        }
-
-        return url
+        SearchPreferences.makeSearchURL(for: searchQuery)
     }
 
     static func makeURL(from addressBarString: String) -> URL? {
@@ -750,11 +733,7 @@ extension URL {
     }
 
     var isDuckDuckGoSearch: Bool {
-        if isDuckDuckGo, path.isEmpty || path == "/", getParameter(named: DuckDuckGoParameters.search.rawValue) != nil {
-            return true
-        }
-
-        return false
+        SearchPreferences.extractSearchQuery(from: self) != nil
     }
 
     var isEmailProtection: Bool {
@@ -785,8 +764,7 @@ extension URL {
     // MARK: - Search
 
     var searchQuery: String? {
-        guard isDuckDuckGoSearch else { return nil }
-        return getParameter(named: DuckDuckGoParameters.search.rawValue)
+        SearchPreferences.extractSearchQuery(from: self)
     }
 
     // MARK: - Punycode

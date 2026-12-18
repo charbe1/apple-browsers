@@ -68,7 +68,7 @@ final class EncryptionKeyStore: EncryptionKeyStoring {
 
     init(generator: EncryptionKeyGenerating, account: String? = nil) {
         self.generator = generator
-        self.account = account ?? (AppVersion.isAppStoreBuild ? Constants.encryptionKeyAccountAppStore : Constants.encryptionKeyAccountDMG)
+        self.account = account ?? Bundle.main.bundleIdentifier ?? (AppVersion.isAppStoreBuild ? Constants.encryptionKeyAccountAppStore : Constants.encryptionKeyAccountDMG)
     }
 
     convenience init() {

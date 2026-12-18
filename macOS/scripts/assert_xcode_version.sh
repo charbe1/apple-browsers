@@ -16,8 +16,7 @@ verlt() {
 }
 
 if verlt "$current_xcode_version" "$required_xcode_version"; then
-	echo "error: You are using an outdated version of Xcode. Xcode ${required_xcode_version} is required."
-	exit 1
+	echo "warning: You are using Xcode ${current_xcode_version} (repo specifies ${required_xcode_version})."
 elif [[ "$current_xcode_version" != "$required_xcode_version" ]]; then
 	echo "warning: You are using a newer version of Xcode than required. If it is stable enough please consider updating the .xcode-version file to enforce it on the team."
 fi

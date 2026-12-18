@@ -9,12 +9,10 @@ let package = Package(
     products: [
         .library(name: "AppUpdaterShared", targets: ["AppUpdaterShared"]),
         .library(name: "AppStoreAppUpdater", targets: ["AppStoreAppUpdater"]),
-        .library(name: "SparkleAppUpdater", targets: ["SparkleAppUpdater"]),
         .library(name: "AppUpdaterTestHelpers", targets: ["AppUpdaterTestHelpers"]),
     ],
     dependencies: [
         .package(path: "../../../SharedPackages/WideEvent"),
-        .package(url: "https://github.com/sparkle-project/Sparkle.git", exact: "2.10.1"),
         .package(path: "../../../SharedPackages/DDGError"),
         .package(path: "../../../SharedPackages/Common"),
         .package(path: "../../../SharedPackages/Persistence"),
@@ -58,21 +56,6 @@ let package = Package(
             ],
             swiftSettings: [
                 .define("DEBUG", .when(configuration: .debug))
-            ]
-        ),
-        .target(
-            name: "SparkleAppUpdater",
-            dependencies: [
-                .product(name: "WideEvent", package: "WideEvent"),
-                "AppUpdaterShared",
-                .product(name: "BrowserServicesKit", package: "BrowserServicesKit"),
-                .product(name: "FeatureFlags-macOS", package: "FeatureFlags-macOS"),
-                .product(name: "Persistence", package: "Persistence"),
-                .product(name: "UserScript", package: "UserScript"),
-                .product(name: "Sparkle", package: "Sparkle"),
-            ],
-            swiftSettings: [
-                .define("DEBUG", .when(configuration: .debug)),
             ]
         ),
         // MARK: - Tests
@@ -119,21 +102,6 @@ let package = Package(
                 .product(name: "BrowserServicesKitTestsUtils", package: "BrowserServicesKit"),
                 .product(name: "Persistence", package: "Persistence"),
                 .product(name: "PixelKit", package: "PixelKit"),
-            ]
-        ),
-        .testTarget(
-            name: "SparkleAppUpdaterTests",
-            dependencies: [
-                .product(name: "WideEvent", package: "WideEvent"),
-                "SparkleAppUpdater",
-                "AppUpdaterShared",
-                "AppUpdaterTestHelpers",
-                .product(name: "Sparkle", package: "Sparkle"),
-                .product(name: "BrowserServicesKitTestsUtils", package: "BrowserServicesKit"),
-                .product(name: "PrivacyConfigTestsUtils", package: "BrowserServicesKit"),
-                .product(name: "Persistence", package: "Persistence"),
-                .product(name: "PixelKit", package: "PixelKit"),
-                .product(name: "PrivacyConfig", package: "BrowserServicesKit"),
             ]
         ),
     ]

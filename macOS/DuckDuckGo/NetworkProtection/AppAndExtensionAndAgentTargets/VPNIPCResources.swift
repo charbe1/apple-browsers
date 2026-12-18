@@ -19,5 +19,5 @@
 import Foundation
 
 struct VPNIPCResources {
-    public static let socketFileURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: Bundle.main.appGroup(bundle: .ipc))!.appendingPathComponent("vpn.ipc")
+    public static let socketFileURL = (FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: Bundle.main.appGroup(bundle: .ipc)) ?? FileManager.default.temporaryDirectory).appendingPathComponent("vpn.ipc")
 }

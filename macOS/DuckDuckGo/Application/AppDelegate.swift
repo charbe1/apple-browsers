@@ -976,6 +976,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         )
 
         wideEvent = WideEvent(
+            useMockRequests: true,
             isDevMode: !BuildFlags.isProductionBuild,
             featureFlagProvider: WideEventFeatureFlagAdapter(featureFlagger: featureFlagger)
         )
@@ -1051,13 +1052,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return Application.appDelegate.windowControllersManager
         })
 
-        let subscriptionAppGroup = Bundle.main.appGroup(bundle: .subs)
-        let subscriptionUserDefaults = UserDefaults(suiteName: subscriptionAppGroup)!
+        let subscriptionUserDefaults = UserDefaults.subs
         let subscriptionEnvironment = DefaultSubscriptionManager.getSavedOrDefaultEnvironment(userDefaults: subscriptionUserDefaults)
 
         // Configuring V2 for migration
         let pixelHandler: SubscriptionPixelHandling = SubscriptionPixelHandler(source: .mainApp, pixelKit: PixelKit.shared)
-        let keychainType = KeychainType.dataProtection(.named(subscriptionAppGroup))
+        let keychainType = KeychainType.system
         let keychainManager = KeychainManager(attributes: SubscriptionTokenKeychainStorage.defaultAttributes(keychainType: keychainType), pixelHandler: pixelHandler)
         let authService = DefaultOAuthService(baseURL: subscriptionEnvironment.authEnvironment.url,
                                               apiService: APIServiceFactory.makeAPIServiceForAuthV2(withUserAgent: UserAgent.duckDuckGoUserAgent()))
@@ -1859,19 +1859,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         setupWebExtensions()
 
-        vpnUpsellVisibilityManager.setup(isFirstLaunch: isFirstLaunch, isOnboardingFinished: OnboardingActionsManager.isOnboardingFinished)
-
         AtbAndVariantCleanup.cleanup()
-        DefaultVariantManager().assignVariantIfNeeded { _ in
-            // MARK: perform first time launch logic here
-        }
-
-        DuckAIFirstPromptNewInstallCohort.assignIfNeeded(statisticsStore: LocalStatisticsStore())
-
-        let statisticsLoader = AppVersion.runType.requiresEnvironment ? StatisticsLoader.shared : nil
-        statisticsLoader?.load()
-
-        startupSync()
 
         profilerToken.advance(to: .appStateRestoration)
 
@@ -1957,20 +1945,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         UserDefaultsWrapper<Any>.clearRemovedKeys()
 
-        vpnSubscriptionEventHandler?.startMonitoring()
-
         UNUserNotificationCenter.current().delegate = self
-
-        dataBrokerProtectionSubscriptionEventHandler.registerForSubscriptionAccountManagerEvents()
-
-        let freemiumDBPUserStateManager = DefaultFreemiumDBPUserStateManager(userDefaults: .dbp)
-        let pirGatekeeper = DefaultDataBrokerProtectionFeatureGatekeeper(
-            privacyConfigurationManager: privacyFeatures.contentBlocking.privacyConfigurationManager,
-            subscriptionManager: subscriptionManager,
-            freemiumDBPUserStateManager: freemiumDBPUserStateManager
-        )
-
-        DataBrokerProtectionAppEvents(featureGatekeeper: pirGatekeeper).applicationDidFinishLaunching()
 
         TipKitAppEventHandler(featureFlagger: featureFlagger).appDidFinishLaunching()
 
@@ -1978,8 +1953,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         setUpPasswordsMenuBarVisibility()
         setUpPromptBar()
         setUpPromptBarMenuBarVisibility()
-
-        remoteMessagingClient?.startRefreshingRemoteMessages()
 
         if SupportedOSChecker().showsSupportWarning {
             BigSurEndOfSupportNoticePresenter(keyValueStore: keyValueStore).showIfNeeded()
@@ -1990,19 +1963,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         deprecatedRemoteMessagingStorage.removeStoredMessagesIfNecessary()
 
         if didCrashDuringCrashHandlersSetUp {
-            PixelKit.fire(GeneralPixel.crashOnCrashHandlersSetUp)
             didCrashDuringCrashHandlersSetUp = false
         }
-
-        freemiumDBPScanResultPolling = DefaultFreemiumDBPScanResultPolling(dataManager: DataBrokerProtectionManager.shared.dataManager, freemiumDBPUserStateManager: freemiumDBPUserStateManager)
-        freemiumDBPScanResultPolling?.startPollingOrObserving()
-
-        Task(priority: .utility) {
-            await wideEventService.sendPendingEvents()
-        }
-
-        userChurnScheduler.start()
-        auditLogBackgroundScheduler?.start(isApplicationActive: NSApp.isActive)
 
         memoryUsageMonitor.enableIfNeeded(featureFlagger: featureFlagger)
 
@@ -2105,22 +2067,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         fireAutoconsentDailyPixel()
         fireThemeDailyPixel()
         fireDailyTabSidebarInUsePixel()
-
-        initializeSync()
-        auditLogBackgroundScheduler?.confirmScreenUnlockedIfUnknown()
-
-        let freemiumDBPUserStateManager = DefaultFreemiumDBPUserStateManager(userDefaults: .dbp)
-        let pirGatekeeper = DefaultDataBrokerProtectionFeatureGatekeeper(
-            privacyConfigurationManager: privacyFeatures.contentBlocking.privacyConfigurationManager,
-            subscriptionManager: subscriptionManager,
-            freemiumDBPUserStateManager: freemiumDBPUserStateManager
-        )
-
-        DataBrokerProtectionAppEvents(featureGatekeeper: pirGatekeeper).applicationDidBecomeActive()
-
-        Task { @MainActor in
-            vpnAppEventsHandler.applicationDidBecomeActive()
-        }
 
         defaultBrowserAndDockPromptService.applicationDidBecomeActive()
         eventHubIntegration.applicationDidBecomeActive()
@@ -2234,65 +2180,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @MainActor
     private func initializeUpdateController() {
-        guard AppVersion.runType.allowsUpdates else { return }
-
-        let buildType = StandardApplicationBuildType()
-        let notificationPresenter = UpdateNotificationPromoBridge()
-        self.updateNotificationPromoBridge = notificationPresenter
-
-        if buildType.isAppStoreBuild {
-            guard let appStoreFactory = UpdateControllerFactory.self as? any AppStoreUpdateControllerFactory.Type else {
-                assertionFailure("Failed to instantiate app store update controller")
-                return
-            }
-
-            self.updateController = appStoreFactory.instantiate(
-                internalUserDecider: internalUserDecider,
-                featureFlagger: featureFlagger,
-                privacyConfigurationManager: privacyFeatures.contentBlocking.privacyConfigurationManager,
-                pixelFiring: PixelKit.shared,
-                notificationPresenter: notificationPresenter,
-                keyValueStore: UserDefaults.standard,
-                applicationUpdateDetector: applicationUpdateDetector,
-                isOnboardingFinished: { OnboardingActionsManager.isOnboardingFinished }
-            )
-        } else {
-            assert(buildType.isSparkleBuild)
-
-            guard let sparkleFactory = UpdateControllerFactory.self as? any SparkleUpdateControllerFactory.Type else {
-                assertionFailure("Failed to instantiate sparkle update controller")
-                return
-            }
-
-            let allowCustomUpdateFeed = buildType.isDebugBuild || buildType.isReviewBuild
-
-            let sparkleUpdateController = sparkleFactory.instantiate(
-                internalUserDecider: internalUserDecider,
-                featureFlagger: featureFlagger,
-                privacyConfigurationManager: privacyFeatures.contentBlocking.privacyConfigurationManager,
-                pixelFiring: PixelKit.shared,
-                notificationPresenter: notificationPresenter,
-                keyValueStore: UserDefaults.standard,
-                applicationUpdateDetector: applicationUpdateDetector,
-                allowCustomUpdateFeed: allowCustomUpdateFeed,
-                isAutoUpdatePaused: { [featureFlagger] in
-                    if buildType.isDebugBuild {
-                        return !featureFlagger.isFeatureOn(.autoUpdateInDEBUG)
-                    } else if buildType.isReviewBuild {
-                        return !featureFlagger.isFeatureOn(.autoUpdateInREVIEW)
-                    } else {
-                        return false
-                    }
-                },
-                wideEvent: wideEvent,
-                isOnboardingFinished: { OnboardingActionsManager.isOnboardingFinished },
-                openUpdatesPage: { [windowControllersManager] in
-                    windowControllersManager.showTab(with: .releaseNotes)
-                }
-            )
-            stateRestorationManager.subscribeToAutomaticAppRelaunching(using: sparkleUpdateController.willRelaunchAppPublisher)
-            self.updateController = sparkleUpdateController
-        }
+        self.updateController = nil
     }
 
     private var terminationHandler: TerminationDeciderHandler?
@@ -2659,31 +2547,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // MARK: - PixelKit
 
     static func configurePixelKit(isInternalUser: Bool) {
-        Self.setUpPixelKit(dryRun: PixelKitConfig.isDryRun(isProductionBuild: BuildFlags.isProductionBuild),
-                           isInternalUser: isInternalUser)
+        Self.setUpPixelKit(dryRun: true, isInternalUser: isInternalUser)
     }
 
     private static func setUpPixelKit(dryRun: Bool, isInternalUser: Bool) {
         let source = NSApp.isSandboxed ? "browser-appstore" : "browser-dmg"
         let channel = StandardApplicationBuildType().channelName(isInternalUser: isInternalUser)
-        let userAgent = UserAgent.duckDuckGoUserAgent()
 
-        PixelKit.setUp(dryRun: dryRun,
+        PixelKit.setUp(dryRun: true,
                        appVersion: AppVersion.shared.versionNumber,
                        source: source,
                        session: "macos-browser",
                        channel: channel,
                        defaultHeaders: [:],
-                       defaults: UserDefaults.netP) { (pixelName: String, headers: [String: String], parameters: [String: String], _, _, onComplete: @escaping PixelKit.CompletionBlock) in
-
-            let url = URL.pixelUrl(forPixelNamed: pixelName)
-            let apiHeaders = APIRequest.Headers(userAgent: userAgent, additionalHeaders: headers)
-            let configuration = APIRequest.Configuration(url: url, method: .get, queryParameters: parameters, headers: apiHeaders)
-            let request = APIRequest(configuration: configuration)
-
-            request.fetch { _, error in
-                onComplete(error == nil, error)
-            }
+                       defaults: UserDefaults.netP) { (_, _, _, _, _, onComplete: @escaping PixelKit.CompletionBlock) in
+            onComplete(true, nil)
         }
     }
 

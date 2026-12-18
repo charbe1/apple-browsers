@@ -128,9 +128,9 @@ public final class ConfigurationStore: ConfigurationStoring {
     public func fileUrl(for config: Configuration) -> URL {
         let fm = FileManager.default
 
-        guard let dir = fm.containerURL(forSecurityApplicationGroupIdentifier: Bundle.main.configAppGroup) else {
-            fatalError("Failed to get application group URL")
-        }
+        let dir = fm.containerURL(forSecurityApplicationGroupIdentifier: Bundle.main.configAppGroup)
+            ?? fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
+                .appendingPathComponent(Bundle.main.bundleIdentifier ?? "com.cdawra.browser.macos")
         let subDir = dir.appendingPathComponent("Configuration")
 
         var isDir: ObjCBool = false

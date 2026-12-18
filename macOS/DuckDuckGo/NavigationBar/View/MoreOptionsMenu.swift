@@ -217,8 +217,6 @@ final class MoreOptionsMenu: NSMenu, NSMenuDelegate {
                                                    internalUserDecider: internalUserDecider,
                                                    moreOptionsMenuIconsProvider: moreOptionsMenuIconsProvider,
                                                    featureFlagger: featureFlagger)
-        addItem(feedbackMenuItem)
-
         if addToDockMenuAction.canShowMenuItem {
 
             if dockCustomizer.shouldShowNotification {
@@ -259,17 +257,6 @@ final class MoreOptionsMenu: NSMenu, NSMenuDelegate {
         addItem(NSMenuItem.separator())
 
         addUtilityItems()
-
-        addItem(withTitle: UserText.emailOptionsMenuItem, action: nil, keyEquivalent: "")
-            .withImage(moreOptionsMenuIconsProvider.emailProtectionIcon, visibleOnMacOS27: true)
-            .withSubmenu(EmailOptionsButtonSubMenu(tabCollectionViewModel: tabCollectionViewModel,
-                                                   emailManager: emailManager,
-                                                   subscriptionManager: subscriptionManager,
-                                                   moreOptionsMenuIconsProvider: moreOptionsMenuIconsProvider))
-
-        addItem(NSMenuItem.separator())
-
-        addSubscriptionAndFreemiumDBPItems()
 
         addPageItems()
 
@@ -670,12 +657,6 @@ final class MoreOptionsMenu: NSMenu, NSMenuDelegate {
                 .targetting(self)
                 .withImage(moreOptionsMenuIconsProvider.passwordManagerExtensionsIcon, visibleOnMacOS27: true)
                 .withAccessibilityIdentifier("MoreOptionsMenu.extensions")
-        }
-
-        if syncDeviceButtonModel.shouldShowSyncButton {
-            addItem(withTitle: UserText.sync, action: #selector(startSync), keyEquivalent: "")
-                .targetting(self)
-                .withImage(moreOptionsMenuIconsProvider.syncIcon, visibleOnMacOS27: true)
         }
 
         addItem(NSMenuItem.separator())

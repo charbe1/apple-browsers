@@ -886,12 +886,7 @@ final class MainMenu: NSMenu {
             toggleDownloadsShortcutMenuItem.title = pinningManager.shortcutTitle(for: .downloads)
             toggleShareShortcutMenuItem.title = pinningManager.shortcutTitle(for: .share)
 
-            if DefaultVPNFeatureGatekeeper(vpnUninstaller: VPNUninstaller(pinningManager: pinningManager), subscriptionManager: subscriptionManager).isVPNVisible() {
-                toggleNetworkProtectionShortcutMenuItem.isHidden = false
-                toggleNetworkProtectionShortcutMenuItem.title = pinningManager.shortcutTitle(for: .networkProtection)
-            } else {
-                toggleNetworkProtectionShortcutMenuItem.isHidden = true
-            }
+            toggleNetworkProtectionShortcutMenuItem.isHidden = true
         }
     }
 
@@ -1144,8 +1139,7 @@ final class MainMenu: NSMenu {
                 }
             }
 
-            let subscriptionAppGroup = Bundle.main.appGroup(bundle: .subs)
-            let subscriptionUserDefaults = UserDefaults(suiteName: subscriptionAppGroup)!
+            let subscriptionUserDefaults = UserDefaults.subs
 
             var currentEnvironment = DefaultSubscriptionManager.getSavedOrDefaultEnvironment(userDefaults: subscriptionUserDefaults)
             let updateServiceEnvironment: (SubscriptionEnvironment.ServiceEnvironment) -> Void = { env in
@@ -1166,8 +1160,7 @@ final class MainMenu: NSMenu {
             let subscriptionSelectionHandler: SubscriptionSelectionHandler = { @MainActor (productId: String, changeType: String?) async in
                 let subscriptionManager = Application.appDelegate.subscriptionManager
                 let stripePurchaseFlow = DefaultStripePurchaseFlow(subscriptionManager: subscriptionManager)
-                let subscriptionAppGroup = Bundle.main.appGroup(bundle: .subs)
-                let subscriptionUserDefaults = UserDefaults(suiteName: subscriptionAppGroup)!
+                let subscriptionUserDefaults = UserDefaults.subs
                 let pixelHandler = SubscriptionPixelHandler(source: .mainApp, pixelKit: nil)
                 let pendingTransactionHandler = DefaultPendingTransactionHandler(userDefaults: subscriptionUserDefaults, pixelHandler: pixelHandler)
 
@@ -1215,7 +1208,7 @@ final class MainMenu: NSMenu {
                                   makeTokensDebugModel: {
                                       // The App Store VPN runs as an app extension and keeps its token in the data protection keychain, not the System keychain.
                                       let vpnSystemExtensionBundleID = AppVersion.isAppStoreBuild ? nil : Bundle.main.object(forInfoDictionaryKey: "SYSEX_BUNDLE_ID") as? String
-                                      let keychainType = KeychainType.dataProtection(.named(subscriptionAppGroup))
+                                      let keychainType = KeychainType.system
                                       let keychainManager = KeychainManager(attributes: SubscriptionTokenKeychainStorage.defaultAttributes(keychainType: keychainType),
                                                                             pixelHandler: SubscriptionPixelHandler(source: .mainApp, pixelKit: PixelKit.shared))
                                       let subscriptionManager = Application.appDelegate.subscriptionManager

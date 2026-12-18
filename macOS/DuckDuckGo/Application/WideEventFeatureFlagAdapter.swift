@@ -27,7 +27,6 @@ struct WideEventFeatureFlagAdapter: WideEventFeatureFlagProviding {
     }
 
     func isEnabled(_ flag: WideEventFeatureFlag) -> Bool {
-        // There are no flags defined currently, but please replace this with a switch statement when a new flag is added.
-        return true
+        return false
     }
 }

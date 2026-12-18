@@ -409,8 +409,7 @@ enum Preferences {
         }
 
         private func makeSubscriptionSettingsViewModel() -> PreferencesSubscriptionSettingsModel {
-            let subscriptionAppGroup = Bundle.main.appGroup(bundle: .subs)
-            let subscriptionUserDefaults = UserDefaults(suiteName: subscriptionAppGroup)!
+            let subscriptionUserDefaults = UserDefaults.subs
             let pendingTransactionHandler = DefaultPendingTransactionHandler(userDefaults: subscriptionUserDefaults,
                                                                              pixelHandler: SubscriptionPixelHandler(source: .mainApp, pixelKit: PixelKit.shared))
             let flowPerformer = DefaultSubscriptionFlowsExecuter(

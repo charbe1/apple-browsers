@@ -114,71 +114,15 @@ final class StatisticsLoader: DuckAIPromptAtbRefreshing {
                                          isDuckAI: Bool,
                                          completion: @escaping Completion = {})
     {
-        load {
-            dispatchPrecondition(condition: .onQueue(.main))
-
-            if isSearch && !isDuckAI {
-                self.refreshSearchRetentionAtb {
-                    self.refreshRetentionAtbOnNavigation(isSearch: false, isDuckAI: false) {
-                        completion()
-                    }
-                }
-                PixelKit.fire(GeneralPixel.serp, frequency: .dailyAndStandard)
-                PixelKit.fire(GeneralPixel.serpInitial, frequency: .uniqueByName)
-                self.fireSearchExperimentPixels()
-                if AppVersion.runType == .normal {
-                    self.fireDailyOsVersionCounterPixel()
-                }
-                self.fireDockPixel()
-            }
-
-            PixelKit.fireOSDistributionPixel(metric: .client)
-
-            if !self.statisticsStore.isAppRetentionFiredToday {
-                self.refreshAppRetentionAtb(completion: completion)
-                self.fireAppRetentionExperimentPixels()
-                self.appUseDaysExperimentMetric.recordAppUse()
-            } else {
-                self.fireAppRetentionExperimentPixels()
-                self.appUseDaysExperimentMetric.recordAppUse()
-                completion()
-            }
-        }
+        completion()
     }
 
     func refreshRetentionAtbOnDuckAiPromptSubmition(completion: @escaping Completion = {}) {
-        load {
-            dispatchPrecondition(condition: .onQueue(.main))
-
-            let group = DispatchGroup()
-            group.enter()
-            group.enter()
-
-            // The refreshSearchRetentionAtb call below fires the `.searches` OS-distribution pixel
-            // for a Duck.ai prompt, so Duck.ai usage is included in our search + AI-query traffic count.
-            self.refreshSearchRetentionAtb {
-                group.leave()
-            }
-            // Count Duck.ai prompts toward the search experiment metric.
-            self.fireDuckAISearchExperimentPixels()
-
-            self.refreshDuckAIRetentionAtb {
-                group.leave()
-            }
-
-            group.notify(queue: .main) {
-                completion()
-            }
-        }
+        completion()
     }
 
     func load(completion: @escaping Completion = {}) {
-        if statisticsStore.hasInstallStatistics {
-            completion()
-            return
-        }
-
-        requestInstallStatistics(completion: completion)
+        completion()
     }
 
     private func requestInstallStatistics(completion: @escaping Completion = {}) {
@@ -242,6 +186,11 @@ final class StatisticsLoader: DuckAIPromptAtbRefreshing {
     }
 
     func refreshSearchRetentionAtb(completion: @escaping Completion = {}) {
+        completion()
+        return
+    }
+
+    private func _unusedRefreshSearchRetentionAtb(completion: @escaping Completion = {}) {
         dispatchPrecondition(condition: .onQueue(.main))
 
         PixelKit.fireOSDistributionPixel(metric: .searches)

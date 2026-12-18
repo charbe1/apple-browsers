@@ -1,0 +1,94 @@
+name: Build Custom macOS Browser (arm64)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - macos-custom
+      - "macos/**"
+    paths:
+      - "macOS/**"
+      - "SharedPackages/**"
+      - "macOS-only.xcworkspace/**"
+      - ".github/workflows/build-macos.yml"
+      - "scripts/install-local-macos-app.sh"
+
+concurrency:
+  group: build-macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-macos:
+    name: Build SearX Browser (macOS arm64)
+    runs-on: xcode-27
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout repository (shallow, no submodules)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          submodules: false
+
+      - name: Inspect build environment
+        run: |
+          sw_vers
+          xcodebuild -version
+          swift --version
+
+      - name: Build SearX Browser (arm64 Release, unsigned)
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -workspace macOS-only.xcworkspace \
+            -scheme "macOS Browser" \
+            -configuration Release \
+            -destination "generic/platform=macOS" \
+            ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=YES \
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            DEVELOPMENT_TEAM="" \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            -skipPackagePluginValidation \
+            -skipMacroValidation \
+            build
+
+      - name: Verify stripped app bundle & package zip
+        run: |
+          set -euo pipefail
+          APP_PATH="$RUNNER_TEMP/DerivedData/Build/Products/Release/SearX Browser.app"
+          if [[ ! -d "$APP_PATH" ]]; then
+            echo "error: Expected app bundle not found at $APP_PATH"
+            ls -la "$RUNNER_TEMP/DerivedData/Build/Products/Release" || true
+            exit 1
+          fi
+
+          # Confirm stripped helpers, Sparkle, and llama.cpp are absent
+          for forbidden in \
+            "$APP_PATH/Contents/Library/LoginItems" \
+            "$APP_PATH/Contents/Library/SystemExtensions" \
+            "$APP_PATH/Contents/Frameworks/Sparkle.framework" \
+            "$APP_PATH/Contents/Frameworks/llama.framework"; do
+            if [[ -e "$forbidden" ]]; then
+              echo "error: Unexpected stripped artifact present: $forbidden"
+              exit 1
+            fi
+          done
+
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP_PATH/Contents/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleName" "$APP_PATH/Contents/Info.plist"
+          lipo -info "$APP_PATH/Contents/MacOS/"*
+
+          ZIP_PATH="$RUNNER_TEMP/SearX-Browser-macOS-arm64.zip"
+          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" "$ZIP_PATH"
+          ls -lh "$ZIP_PATH"
+
+      - name: Upload macOS app artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SearX-Browser-macOS-arm64
+          path: ${{ runner.temp }}/SearX-Browser-macOS-arm64.zip
+          retention-days: 30

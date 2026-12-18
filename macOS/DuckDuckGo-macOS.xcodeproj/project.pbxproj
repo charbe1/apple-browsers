@@ -244,7 +244,6 @@
 		7BEEA5162AD1236E00A9E72B /* NetworkProtectionUI in Frameworks */ = {isa = PBXBuildFile; productRef = 7BEEA5152AD1236E00A9E72B /* NetworkProtectionUI */; };
 		7BFF850F2B0C09DA00ECACA2 /* DuckDuckGo Personal Information Removal.app in Embed Login Items */ = {isa = PBXBuildFile; fileRef = 9D9AE8D12AAA39A70026E7DC /* DuckDuckGo Personal Information Removal.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		842211652F2B85080051A0E8 /* AppUpdaterShared in Frameworks */ = {isa = PBXBuildFile; productRef = 842211642F2B85080051A0E8 /* AppUpdaterShared */; };
-		842211672F2B85080051A0E8 /* SparkleAppUpdater in Frameworks */ = {isa = PBXBuildFile; productRef = 842211662F2B85080051A0E8 /* SparkleAppUpdater */; };
 		842211782F2C5B240051A0E8 /* AppStoreAppUpdater in Frameworks */ = {isa = PBXBuildFile; productRef = 842211772F2C5B240051A0E8 /* AppStoreAppUpdater */; };
 		8422117A2F2C5B240051A0E8 /* AppUpdaterShared in Frameworks */ = {isa = PBXBuildFile; productRef = 842211792F2C5B240051A0E8 /* AppUpdaterShared */; };
 		84225D712F56C1EC00A75315 /* BWManagement in Frameworks */ = {isa = PBXBuildFile; productRef = 84225D702F56C1EC00A75315 /* BWManagement */; };
@@ -1492,7 +1491,6 @@
 				4B9EE3242D76C84800DDC75C /* History in Frameworks */,
 				BBD9C3992E9D737B0060A6E8 /* SERPSettings in Frameworks */,
 				A7C3D1E92F4B5A100654B4E /* SERPInstallOrigin in Frameworks */,
-				842211672F2B85080051A0E8 /* SparkleAppUpdater in Frameworks */,
 				A1A1A1A12F50000400A0A0A0 /* CrashReporting in Frameworks */,
 				37EE81412D00DBC40068034A /* WebKitExtensions in Frameworks */,
 				4B9EE33E2D76C90600DDC75C /* PrivacyDashboard in Frameworks */,
@@ -2366,18 +2364,13 @@
 				AA585D7A248FD31100E9A3E2 /* Sources */,
 				AA585D7B248FD31100E9A3E2 /* Frameworks */,
 				AA585D7C248FD31100E9A3E2 /* Resources */,
-				614CBCD846D239004675247E /* Embed llama.cpp */,
 				B6F2C8722A7A4C7D000498CF /* Make /Applications symlink, remove app on Clean build */,
-				4B2D065D2A11D2AE00DE1F49 /* Embed Login Items */,
-				97397D4CA6A4618C7456D62F /* Validate VPN Embeds */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				84F0B5C32E1409000026F17F /* PBXTargetDependency */,
 				8417B7CF2D958D5E00C0A379 /* PBXTargetDependency */,
-				7BC3E42F2D6DF1F6009787CD /* PBXTargetDependency */,
-				31C6E9AD2B0C07BA0086DC30 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				96FDDEAB30A4C9E0006C1A96 /* DuckDuckGo */,
@@ -2460,7 +2453,6 @@
 				1E7D3C2F2F2232620099611C /* WebExtensions */,
 				CCF78AD52F34996900263097 /* CombineSchedulers */,
 				842211642F2B85080051A0E8 /* AppUpdaterShared */,
-				842211662F2B85080051A0E8 /* SparkleAppUpdater */,
 				84225D702F56C1EC00A75315 /* BWManagement */,
 				84225D722F56C1EC00A75315 /* BWManagementShared */,
 				A1A1A1A12F50000900A0A0A0 /* CrashReporting */,
@@ -5797,10 +5789,6 @@
 		842211642F2B85080051A0E8 /* AppUpdaterShared */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = AppUpdaterShared;
-		};
-		842211662F2B85080051A0E8 /* SparkleAppUpdater */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = SparkleAppUpdater;
 		};
 		842211772F2C5B240051A0E8 /* AppStoreAppUpdater */ = {
 			isa = XCSwiftPackageProductDependency;

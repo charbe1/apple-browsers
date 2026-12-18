@@ -174,8 +174,7 @@ final class DefaultVPNMetadataCollector: VPNMetadataCollector {
     }
 
     func updateSettings() {
-        let subscriptionAppGroup = Bundle.main.appGroup(bundle: .subs)
-        let subscriptionUserDefaults = UserDefaults(suiteName: subscriptionAppGroup)!
+        let subscriptionUserDefaults = UserDefaults.subs
         let subscriptionEnvironment = DefaultSubscriptionManager.getSavedOrDefaultEnvironment(userDefaults: subscriptionUserDefaults)
         settings.alignTo(subscriptionEnvironment: subscriptionEnvironment)
     }

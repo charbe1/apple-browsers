@@ -108,10 +108,7 @@ final class AIChatMenuConfiguration: AIChatMenuVisibilityConfigurable {
     var valuesChangedPublisher = PassthroughSubject<Void, Never>()
 
     var shouldDisplayAnyAIChatFeature: Bool {
-        let isAIChatEnabledRemotely = remoteSettings.isAIChatEnabled
-        let isAIChatEnabledLocally = storage.isAIFeaturesEnabled
-
-        return isAIChatEnabledRemotely && isAIChatEnabledLocally
+        false
     }
 
     var shouldDisplayNewTabPageShortcut: Bool {
