@@ -13,11 +13,11 @@
 //  limitations under the License.
 //
 
-// The Apple Developer account's Team ID (leave blank for unsigned CI / SideStore builds; override in LocalOverrides.xcconfig if signing locally)
-DEVELOPMENT_TEAM =
+// The Apple Developer account's Personal Team ID (CI overrides signing with CODE_SIGNING_ALLOWED=NO)
+DEVELOPMENT_TEAM = Q8S88T5WG9
 
-// The app bundle identifier
-APP_ID = com.cdawra.browser
+// The app bundle identifier (coordinated with companion macOS com.cdawra.browser.macos)
+APP_ID = com.cdawra.browser.ios
 
 // Single consolidated App Group ID compatible with Free Apple ID / SideStore
 GROUP_ID_PREFIX = group.$(APP_ID)

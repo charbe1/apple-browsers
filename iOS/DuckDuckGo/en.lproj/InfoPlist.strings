@@ -1,8 +1,8 @@
 /* Bundle display name */
-"CFBundleDisplayName" = "SearX";
+"CFBundleDisplayName" = "SearX Browser";
 
 /* Bundle name */
-"CFBundleName" = "SearX";
+"CFBundleName" = "SearX Browser";
 
 /* Privacy - Camera Usage Description */
 "NSCameraUsageDescription" = "Allows you to upload photographs and videos";

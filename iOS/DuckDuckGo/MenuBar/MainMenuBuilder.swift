@@ -103,9 +103,11 @@ extension UIMenuElement {
     /// Makes the element's image show on iOS 27, which hides menu images unless an element asks for them.
     @discardableResult
     func showingImage() -> Self {
+#if compiler(>=6.4)
         if #available(iOS 27.0, *), image != nil {
             preferredImageVisibility = .visible
         }
+#endif
         return self
     }
 

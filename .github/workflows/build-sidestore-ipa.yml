@@ -9,6 +9,7 @@ on:
     paths:
       - 'iOS/**'
       - 'SharedPackages/**'
+      - 'iOS-only.xcworkspace/**'
       - '.github/workflows/build-sidestore-ipa.yml'
       - '.xcode-version'
 
@@ -22,39 +23,65 @@ concurrency:
 jobs:
   build-ipa:
     name: Build Unsigned SideStore IPA
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 60
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
+      - name: Checkout repository (shallow, no submodules)
+        uses: actions/checkout@v4
         with:
+          fetch-depth: 1
           submodules: false
 
-      - name: Select Xcode 27
+      - name: Select latest compatible preinstalled Xcode
         run: |
           set -euo pipefail
-          shopt -s nullglob
-          candidates=(/Applications/Xcode[_-]27*.app)
-          if [ ${#candidates[@]} -eq 0 ]; then
-            candidates=(/Applications/Xcode*.app)
-          fi
-          shopt -u nullglob
+          echo "Available Xcode installations:"
+          ls -ld /Applications/Xcode*.app
 
-          if [ ${#candidates[@]} -eq 0 ]; then
-            echo "::error::No Xcode installation found in /Applications"
-            exit 1
+          select_best_xcode() {
+            local mode="$1"
+            local candidates=""
+            for app in /Applications/Xcode*.app; do
+              [[ -d "$app" && ! -L "$app" ]] || continue
+              local base
+              base="$(basename "$app")"
+              if [[ "$mode" == "stable" && "$base" == *[Bb]eta* ]]; then
+                continue
+              fi
+              local ver
+              ver="$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$app/Contents/version.plist" 2>/dev/null || /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$app/Contents/Info.plist" 2>/dev/null || true)"
+              [[ -n "$ver" ]] || continue
+              candidates+="${ver}|${app}"$'\n'
+            done
+            printf '%s' "$candidates" | sort -t'|' -k1,1 -V | tail -n 1 | cut -d'|' -f2
+          }
+
+          BEST_XCODE="$(select_best_xcode stable)"
+          if [[ -z "$BEST_XCODE" ]]; then
+            BEST_XCODE="$(select_best_xcode any)"
+          fi
+          if [[ -z "$BEST_XCODE" ]]; then
+            BEST_XCODE="/Applications/Xcode.app"
           fi
 
-          XCODE_APP="$(printf '%s\n' "${candidates[@]}" | sort -Vr | head -n 1)"
-          XCODE_VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "${XCODE_APP}/Contents/version.plist")"
-          echo "Selecting ${XCODE_APP} (version ${XCODE_VERSION})"
-          sudo xcode-select -s "${XCODE_APP}/Contents/Developer"
-          echo "CI_XCODE_VERSION=${XCODE_VERSION}" >> "$GITHUB_ENV"
+          echo "Selecting Xcode: $BEST_XCODE"
+          sudo xcode-select -s "$BEST_XCODE/Contents/Developer"
+          echo "DEVELOPER_DIR=$BEST_XCODE/Contents/Developer" >> "$GITHUB_ENV"
+
+          ACTUAL_VER="$(xcodebuild -version | awk '/^Xcode / {print $2; exit}')"
+          echo "CI_XCODE_VERSION=$ACTUAL_VER" >> "$GITHUB_ENV"
+
+      - name: Inspect build environment
+        run: |
+          sw_vers
+          xcode-select -p
           xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          swift --version
 
       - name: Cache SwiftPM SourcePackages
-        uses: actions/cache@v5
+        uses: actions/cache@v4
         with:
           path: iOS/DerivedData/SourcePackages
           key: ${{ runner.os }}-sidestore-spm-${{ hashFiles('iOS/DuckDuckGo-iOS.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
@@ -67,13 +94,15 @@ jobs:
         run: |
           set -euo pipefail
           xcodebuild build \
-            -workspace DuckDuckGo.xcworkspace \
+            -workspace iOS-only.xcworkspace \
             -scheme "iOS Browser" \
             -configuration Release \
             -destination "generic/platform=iOS" \
             -derivedDataPath iOS/DerivedData \
             -skipPackagePluginValidation \
             -skipMacroValidation \
+            DEVELOPMENT_TEAM="" \
+            PROVISIONING_PROFILE_SPECIFIER="" \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
@@ -86,11 +115,12 @@ jobs:
           ./iOS/scripts/package_sidestore_ipa.sh \
             iOS/DerivedData/Build/Products/Release-iphoneos/DuckDuckGo.app \
             iOS/DerivedData/SearX-Browser-SideStore.ipa \
-            com.cdawra.browser
+            com.cdawra.browser.ios
 
       - name: Upload SideStore IPA artifact
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v4
         with:
           name: SearX-Browser-SideStore-IPA
           path: iOS/DerivedData/SearX-Browser-SideStore.ipa
           retention-days: 14
+          if-no-files-found: error

@@ -635,9 +635,11 @@ extension TabViewController {
 
     private static let geolocationPermissionSelectors: Set<Selector> = {
         var selectors: Set<Selector> = [NSSelectorFromString("_webView:requestGeolocationPermissionForOrigin:initiatedByFrame:decisionHandler:")]
+#if compiler(>=6.4)
         if #available(iOS 27.0, *) {
             selectors.insert(#selector(WKUIDelegate.webView(_:requestGeolocationPermissionFor:initiatedByFrame:decisionHandler:)))
         }
+#endif
         return selectors
     }()
 

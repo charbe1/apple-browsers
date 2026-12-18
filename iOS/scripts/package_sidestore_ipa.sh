@@ -8,7 +8,7 @@ fi
 
 APP_PATH="$1"
 OUTPUT_IPA="$2"
-APP_BUNDLE_ID="${3:-com.cdawra.browser}"
+APP_BUNDLE_ID="${3:-com.cdawra.browser.ios}"
 WIDGETS_BUNDLE_ID="${APP_BUNDLE_ID}.Widgets"
 APP_GROUP_ID="group.${APP_BUNDLE_ID}"
 
