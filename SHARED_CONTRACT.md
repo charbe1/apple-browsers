@@ -32,3 +32,6 @@ Both platforms default to the self-hosted SearXNG instance on the Orange Pi over
 ## 5. Future Sync Boundary (Out of Scope for v1)
 - DuckDuckGo Cloud Sync (`DDGSync`) is disabled at startup and hidden from UI.
 - Bookmarks, Favorites, History, and Search Preferences remain stored cleanly in local Core Data / `UserDefaults` (decoupled from DuckDuckGo accounts), ready for a lightweight self-hosted sync provider over Tailscale in a future phase.
+
+## SharedPackages edits
+- `SharedPackages/UserScript/Sources/UserScript/SharedWKUserScript.swift`: use `self.preparedSource` in `prepare()` guard so the local `preparedSource` does not shadow the property under Swift 6 / Xcode 26.6 (CI error: closure captures preparedSource before it is declared).
