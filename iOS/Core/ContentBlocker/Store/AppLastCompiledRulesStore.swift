@@ -39,9 +39,8 @@ struct LastCompiledRulesStorage: Storage {
 
     private enum Const {
         static let filename = "LastCompiledRules"
-        static let path = FileManager
-            .default
-            .containerURL(forSecurityApplicationGroupIdentifier: ContentBlockerStoreConstants.groupName)!
+        static let path = Global
+            .sharedContainerURL(groupIdentifier: ContentBlockerStoreConstants.groupName)
             .appendingPathComponent(filename)
     }
 

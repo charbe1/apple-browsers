@@ -1,0 +1,96 @@
+name: Build SideStore IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - ios-searxng
+      - 'ios-**'
+    paths:
+      - 'iOS/**'
+      - 'SharedPackages/**'
+      - '.github/workflows/build-sidestore-ipa.yml'
+      - '.xcode-version'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-sidestore-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-ipa:
+    name: Build Unsigned SideStore IPA
+    runs-on: xcode-27
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          submodules: false
+
+      - name: Select Xcode 27
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          candidates=(/Applications/Xcode[_-]27*.app)
+          if [ ${#candidates[@]} -eq 0 ]; then
+            candidates=(/Applications/Xcode*.app)
+          fi
+          shopt -u nullglob
+
+          if [ ${#candidates[@]} -eq 0 ]; then
+            echo "::error::No Xcode installation found in /Applications"
+            exit 1
+          fi
+
+          XCODE_APP="$(printf '%s\n' "${candidates[@]}" | sort -Vr | head -n 1)"
+          XCODE_VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "${XCODE_APP}/Contents/version.plist")"
+          echo "Selecting ${XCODE_APP} (version ${XCODE_VERSION})"
+          sudo xcode-select -s "${XCODE_APP}/Contents/Developer"
+          echo "CI_XCODE_VERSION=${XCODE_VERSION}" >> "$GITHUB_ENV"
+          xcodebuild -version
+
+      - name: Cache SwiftPM SourcePackages
+        uses: actions/cache@v5
+        with:
+          path: iOS/DerivedData/SourcePackages
+          key: ${{ runner.os }}-sidestore-spm-${{ hashFiles('iOS/DuckDuckGo-iOS.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          restore-keys: |
+            ${{ runner.os }}-sidestore-spm-
+
+      - name: Build iOS Browser (Release, unsigned)
+        env:
+          SKIP_STRINGS: "1"
+        run: |
+          set -euo pipefail
+          xcodebuild build \
+            -workspace DuckDuckGo.xcworkspace \
+            -scheme "iOS Browser" \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath iOS/DerivedData \
+            -skipPackagePluginValidation \
+            -skipMacroValidation \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES
+
+      - name: Package SideStore IPA
+        run: |
+          set -euo pipefail
+          chmod +x iOS/scripts/package_sidestore_ipa.sh
+          ./iOS/scripts/package_sidestore_ipa.sh \
+            iOS/DerivedData/Build/Products/Release-iphoneos/DuckDuckGo.app \
+            iOS/DerivedData/SearX-Browser-SideStore.ipa \
+            com.cdawra.browser
+
+      - name: Upload SideStore IPA artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: SearX-Browser-SideStore-IPA
+          path: iOS/DerivedData/SearX-Browser-SideStore.ipa
+          retention-days: 14

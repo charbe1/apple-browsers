@@ -33,6 +33,7 @@ public enum FaviconsCacheType: String {
         switch self {
         case .fireproof:
             baseCacheURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: bookmarksGroupID())
+                ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
         case .tabs, .sitePermissions:
             baseCacheURL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
         }

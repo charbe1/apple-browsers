@@ -26,7 +26,7 @@ import RemoteMessaging
 public class Database {
 
     fileprivate struct Constants {
-        static let databaseGroupID = "\(Global.groupIdPrefix).database"
+        static let databaseGroupID = Global.groupIdPrefix
 
         static let databaseName = "Database"
     }
@@ -43,7 +43,7 @@ public class Database {
             fatalError("No DB scheme found")
         }
 
-        let url = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: Database.Constants.databaseGroupID)!
+        let url = Global.sharedContainerURL(groupIdentifier: Database.Constants.databaseGroupID)
         return CoreDataDatabase(name: Constants.databaseName,
                                 containerLocation: url,
                                 model: managedObjectModel)

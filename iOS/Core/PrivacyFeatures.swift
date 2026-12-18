@@ -26,8 +26,8 @@ import PixelKit
 public final class PrivacyFeatures {
 
     private static var bloomFilterDataURL: URL {
-        let path = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: ContentBlockerStoreConstants.groupName)
-        return path!.appendingPathComponent("HttpsBloomFilter.bin")
+        Global.sharedContainerURL(groupIdentifier: ContentBlockerStoreConstants.groupName)
+            .appendingPathComponent("HttpsBloomFilter.bin")
     }
     private static var embeddedBloomFilterResources: EmbeddedBloomFilterResources {
         EmbeddedBloomFilterResources(bloomSpecification: Bundle.core.url(forResource: "httpsMobileV2BloomSpec", withExtension: "json")!,

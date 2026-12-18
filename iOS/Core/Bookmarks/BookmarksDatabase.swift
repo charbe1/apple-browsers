@@ -28,17 +28,13 @@ import os.log
 public class BookmarksDatabase {
 
     public enum Constants {
-        public static let bookmarksGroupID = "\(Global.groupIdPrefix).bookmarks"
+        public static let bookmarksGroupID = Global.groupIdPrefix
     }
 
     private init() { }
-    
+
     public static var defaultDBLocation: URL = {
-        guard let url = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: Constants.bookmarksGroupID) else {
-            Logger.bookmarks.fault("BookmarksDatabase.make - OUT, failed to get location \(Constants.bookmarksGroupID, privacy: .public)")
-            fatalError("Failed to get location")
-        }
-        return url
+        Global.sharedContainerURL(groupIdentifier: Constants.bookmarksGroupID)
     }()
 
     public static var defaultDBFileURL: URL = {

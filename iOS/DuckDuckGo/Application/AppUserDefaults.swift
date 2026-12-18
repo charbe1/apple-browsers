@@ -149,7 +149,7 @@ public class AppUserDefaults: AppSettings {
     }
 
     private var bookmarksUserDefaults: UserDefaults? {
-        UserDefaults(suiteName: "group.com.duckduckgo.bookmarks")
+        UserDefaults(suiteName: BookmarksDatabase.Constants.bookmarksGroupID)
     }
 
     lazy var featureFlagger = AppDependencyProvider.shared.featureFlagger

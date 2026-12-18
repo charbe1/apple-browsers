@@ -26,7 +26,9 @@ public let isDebugBuild = false
 #endif
 
 public struct Global {
-    public static let appSettingsGroupName = "group.com.duckduckgo.app"
+    public static var appSettingsGroupName: String {
+        groupIdPrefix
+    }
 
     public static let groupIdPrefix: String = {
         let groupIdPrefixKey = "DuckDuckGoGroupIdentifierPrefix"
@@ -37,8 +39,18 @@ public struct Global {
     }()
 
     public static let appConfigurationGroupName: String = {
-        groupIdPrefix + ".app-configuration"
+        groupIdPrefix
     }()
+
+    public static func sharedContainerURL(groupIdentifier: String = groupIdPrefix) -> URL {
+        if let url = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: groupIdentifier) {
+            return url
+        }
+        let fallback = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("SharedContainer", isDirectory: true)
+        try? FileManager.default.createDirectory(at: fallback, withIntermediateDirectories: true)
+        return fallback
+    }
 
 }
 

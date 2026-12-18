@@ -13,20 +13,21 @@
 //  limitations under the License.
 //
 
-// The Apple Developer account's Team ID
-DEVELOPMENT_TEAM = HKE973VLUW
+// The Apple Developer account's Team ID (leave blank for unsigned CI / SideStore builds; override in LocalOverrides.xcconfig if signing locally)
+DEVELOPMENT_TEAM =
 
 // The app bundle identifier
-APP_ID = com.duckduckgo.mobile.ios
+APP_ID = com.cdawra.browser
 
-// A prefix for group ids. Must start with "group.".
-GROUP_ID_PREFIX = group.com.duckduckgo
+// Single consolidated App Group ID compatible with Free Apple ID / SideStore
+GROUP_ID_PREFIX = group.$(APP_ID)
 
-// The code signing style needs to be specified manually because the DDG team has multiple provisioning profiles that match the team and bundle identifier
-CODE_SIGN_STYLE = Manual
+// Automatic signing for local Personal Team builds (CI overrides with CODE_SIGNING_ALLOWED=NO)
+CODE_SIGN_STYLE = Automatic
 
-// The manually specified provisioning profile
-PROVISIONING_PROFILE_SPECIFIER = Development - App
+// No manual provisioning profile specifier required
+PROVISIONING_PROFILE_SPECIFIER =
 
-// The keychain access group for subscriptions
-SUBSCRIPTION_APP_GROUP = com.duckduckgo.subscriptions
+// Keychain access groups consolidated to the app bundle ID
+SUBSCRIPTION_APP_GROUP = $(APP_ID)
+VAULT_APP_GROUP = $(APP_ID)

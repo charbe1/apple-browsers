@@ -1,8 +1,8 @@
 /* Bundle display name */
-"CFBundleDisplayName" = "DuckDuckGo";
+"CFBundleDisplayName" = "SearX";
 
 /* Bundle name */
-"CFBundleName" = "DuckDuckGo";
+"CFBundleName" = "SearX";
 
 /* Privacy - Camera Usage Description */
 "NSCameraUsageDescription" = "Allows you to upload photographs and videos";

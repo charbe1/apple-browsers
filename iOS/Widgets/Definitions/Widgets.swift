@@ -131,7 +131,7 @@ class Provider: TimelineProvider {
     }
 
     private func fetchFavoritesDisplayMode() -> FavoritesDisplayMode {
-        let userDefaults = UserDefaults(suiteName: "group.com.duckduckgo.bookmarks")
+        let userDefaults = UserDefaults(suiteName: BookmarksDatabase.Constants.bookmarksGroupID)
         let displayModeDescription = userDefaults?.string(forKey: "com.duckduckgo.ios.favoritesDisplayMode")
 
         if let displayModeDescription, let displayMode = FavoritesDisplayMode(displayModeDescription) {
@@ -220,15 +220,11 @@ struct Widgets: WidgetBundle {
     @available(iOSApplicationExtension 16.0, *)
     private var lockScreenWidgets: some Widget {
         WidgetBundleBuilder.buildBlock(
-                 SearchLockScreenWidget(),
-                 VoiceSearchLockScreenWidget(),
-                 EmailProtectionLockScreenWidget(),
-                 FireButtonLockScreenWidget(),
-                 FavoritesLockScreenWidget(),
-                 AIChatLockScreenWidget(),
-                 DuckAIVoiceLockScreenWidget(),
-                 PasswordsLockScreenWidget()
-             )
+            SearchLockScreenWidget(),
+            VoiceSearchLockScreenWidget(),
+            FireButtonLockScreenWidget(),
+            FavoritesLockScreenWidget()
+        )
     }
 
     private func makeWidgets() -> some Widget {
@@ -236,21 +232,16 @@ struct Widgets: WidgetBundle {
             return WidgetBundleBuilder.buildBlock(QuickActionsSmallWidget(),
                                                   QuickActionsMediumWidget(),
                                                   FavoritesWidget(),
-                                                  PasswordsWidget(),
-                                                  VPNBundle().body,
                                                   SearchWidget(),
-                                                  DuckAIRecentChatsHomeScreenWidget(),
                                                   lockScreenWidgets)
         }
-        
+
         if #available(iOS 16.0, *) {
             return WidgetBundleBuilder.buildBlock(SearchWidget(),
-                                                  PasswordsWidget(),
                                                   FavoritesWidget(),
                                                   lockScreenWidgets)
         } else {
             return WidgetBundleBuilder.buildBlock(SearchWidget(),
-                                                  PasswordsWidget(),
                                                   FavoritesWidget())
         }
     }

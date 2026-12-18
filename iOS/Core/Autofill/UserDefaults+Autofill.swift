@@ -21,7 +21,7 @@ import Foundation
 
 public extension UserDefaults {
     static var autofillGroupDefaults: UserDefaults? {
-        let suiteName = "\(Global.groupIdPrefix).autofill"
+        let suiteName = Global.groupIdPrefix
         guard let defaults = UserDefaults(suiteName: suiteName) else {
             return nil
         }

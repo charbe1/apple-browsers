@@ -21,7 +21,7 @@ import Foundation
 
 public extension UserDefaults {
     static var networkProtectionGroupDefaults: UserDefaults {
-        let suiteName = "\(Global.groupIdPrefix).netp"
+        let suiteName = Global.groupIdPrefix
         guard let defaults = UserDefaults(suiteName: suiteName) else {
             fatalError("Failed to create netP UserDefaults")
         }

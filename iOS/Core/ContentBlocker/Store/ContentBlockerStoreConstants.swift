@@ -21,7 +21,7 @@ import Foundation
 
 public struct ContentBlockerStoreConstants {
 
-    public static let groupName = "\(Global.groupIdPrefix).contentblocker"
+    public static let groupName = Global.groupIdPrefix
     public static let configurationGroupName = Global.appConfigurationGroupName
 
 }

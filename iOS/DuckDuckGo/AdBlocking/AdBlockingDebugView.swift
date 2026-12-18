@@ -45,7 +45,7 @@ struct AdBlockingDebugView: View {
     init(keyValueStore: ThrowingKeyValueStoring) {
         self.storage = keyValueStore.throwingKeyedStoring()
         self.segmentSkipPreferences = SegmentSkipPreferences(store: keyValueStore)
-        self.appGroupDefaults = UserDefaults(suiteName: "group.com.duckduckgo.app")
+        self.appGroupDefaults = UserDefaults(suiteName: Global.appSettingsGroupName)
     }
 
     private var rolloutDefaultsActive: Bool {

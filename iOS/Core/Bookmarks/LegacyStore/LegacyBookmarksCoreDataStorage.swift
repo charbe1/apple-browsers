@@ -107,7 +107,7 @@ public class LegacyBookmarksCoreDataStorage {
     }
 
     public static var defaultStoreURL: URL {
-        let containerURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: BookmarksDatabase.Constants.bookmarksGroupID)!
+        let containerURL = Global.sharedContainerURL(groupIdentifier: BookmarksDatabase.Constants.bookmarksGroupID)
         return containerURL.appendingPathComponent("\(Constants.databaseName).sqlite")
     }
 

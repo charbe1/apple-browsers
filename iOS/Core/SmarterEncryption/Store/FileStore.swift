@@ -52,9 +52,8 @@ public class FileStore {
     }
 
     func removeData(forFile file: String) -> Bool {
-        var fileUrl = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: groupIdentifier)
-        fileUrl = fileUrl!.appendingPathComponent(file)
-        guard let fileUrl = fileUrl else { return false }
+        let fileUrl = Global.sharedContainerURL(groupIdentifier: groupIdentifier)
+            .appendingPathComponent(file)
         guard FileManager.default.fileExists(atPath: fileUrl.path) else { return true }
 
         do {
@@ -107,8 +106,8 @@ public class FileStore {
     }
 
     public func persistenceLocation(for configuration: Configuration) -> URL {
-        let path = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: groupIdentifier)
-        return path!.appendingPathComponent(configuration.storeKey)
+        Global.sharedContainerURL(groupIdentifier: groupIdentifier)
+            .appendingPathComponent(configuration.storeKey)
     }
 
 }
